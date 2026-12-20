@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,6 +7,7 @@
           content="width=device-width, initial-scale=1">
 
     <title>ImmoRadar</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -16,150 +18,286 @@
 
     <section class="search-panel">
 
-    <div class="brand">
-        <div class="brand-icon">⌂</div>
-        <div>
-            <h1>ImmoRadar</h1>
-            <p>Entdecke deine nächste Immobilie.</p>
-        </div>
-    </div>
-
-    <h2>Wo möchtest du suchen?</h2>
-
-    <form method="POST" action="/">
-
-        <div class="search-fields">
-
-            <div class="field">
-                <label for="plz">Postleitzahl</label>
-
-                <input
-                    type="text"
-                    id="plz"
-                    name="plz"
-                    value="{{ plz or '66111' }}"
-                    inputmode="numeric"
-                    pattern="[0-9]{5}"
-                    maxlength="5"
-                    required
-                >
+        <div class="brand">
+            <div class="brand-icon">⌂</div>
+            <div>
+                <h1>ImmoRadar</h1>
+                <p>Entdecke deine nächste Immobilie.</p>
             </div>
-
-            <div class="field">
-                <label for="radius">Suchradius</label>
-
-                <select id="radius" name="radius">
-                    {% for km in [3, 5, 10, 20, 50, 100] %}
-                    <option value="{{ km }}"
-                        {% if (radius or 3)|int == km %}
-                            selected
-                        {% endif %}>
-                        {{ km }} km
-                    </option>
-                    {% endfor %}
-                </select>
-            </div>
-
         </div>
 
-        <button type="submit" class="search-button">
-            🔍 Immobilien entdecken
-        </button>
+        <h2>Wo möchtest du suchen?</h2>
 
-        <p class="search-hint">
-            Finde passende Eigentumswohnungen
-            in deiner Umgebung.
-        </p>
+        <form method="POST" action="/">
 
-    </form>
+            <div class="search-fields">
 
-</section>
-    {% if error %}
-    <p style="color: red;">{{ error }}</p>
-{% endif %}
+                <div class="field">
+                    <label for="plz">Postleitzahl</label>
 
-{% if submitted and not error %}
+                    <input
+                        type="text"
+                        id="plz"
+                        name="plz"
+                        value="{{ plz or '66111' }}"
+                        inputmode="numeric"
+                        pattern="[0-9]{5}"
+                        maxlength="5"
+                        required
+                    >
+                </div>
 
-    <h2>Suchergebnisse</h2>
+                <div class="field">
+                    <label for="radius">Suchradius</label>
 
-    {% for listing in listings %}
+                    <select id="radius" name="radius">
+                        {% for km in [1, 3, 5, 10, 20, 50, 100] %}
+                        <option value="{{ km }}"
+                            {% if (radius or 1)|int == km %}
+                                selected
+                            {% endif %}>
+                            {{ km }} km
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-        <div class="property-grid">
-
-    {% for listing in listings %}
-
-    <article class="property-card">
-
-        {% if listing.image_url %}
-        <img
-            class="property-image"
-            src="{{ listing.image_url }}"
-            alt="{{ listing.title }}"
-            loading="lazy"
-        >
-        {% else %}
-        <div class="property-placeholder">
-            🏠 Kein Foto verfügbar
-        </div>
-        {% endif %}
-
-        <div class="property-content">
-
-            <div class="property-price">
-                {{ listing.price }} €
             </div>
 
-            <h3>{{ listing.title }}</h3>
+            <button type="submit" class="search-button">
+                🔍 Immobilien entdecken
+            </button>
 
-            <p class="property-location">
-                📍 {{ listing.location }}
+            <p class="search-hint">
+                Finde passende Eigentumswohnungen
+                in deiner Umgebung.
             </p>
 
-            <div class="property-stats">
+        </form>
 
-                <div>
-                    <strong>
-                        {{ listing.area or "–" }} m²
-                    </strong>
-                    <small>Wohnfläche</small>
+    </section>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if submitted and not error %}
+
+    <h2>Suchergebnisse ({{ listings | length }})</h2>
+
+    <div class="property-grid">
+
+        {% for listing in listings %}
+
+        <article class="property-card">
+
+            {% if listing.image_url %}
+            <img
+                class="property-image"
+                src="{{ listing.image_url }}"
+                alt="{{ listing.title }}"
+                loading="lazy"
+            >
+            {% else %}
+            <div class="property-placeholder">
+                🏠 Kein Foto verfügbar
+            </div>
+            {% endif %}
+
+            <div class="property-content">
+
+                <div class="property-price">
+                    {{ listing.price }} €
                 </div>
 
-                <div>
-                    <strong>
-                        {{ listing.rooms or "–" }}
-                    </strong>
-                    <small>Zimmer</small>
+                <h3>{{ listing.title }}</h3>
+
+                <p class="property-location">
+                    📍 {{ listing.location }}
+                </p>
+
+                <div class="property-stats">
+
+                    <div>
+                        <strong>
+                            {{ listing.area or "–" }} m²
+                        </strong>
+                        <small>Wohnfläche</small>
+                    </div>
+
+                    <div>
+                        <strong>
+                            {{ listing.rooms or "–" }}
+                        </strong>
+                        <small>Zimmer</small>
+                    </div>
+
+                    <div>
+                        <strong>
+                            {{ listing.price_per_sqm or "–" }} €
+                        </strong>
+                        <small>Preis / m²</small>
+                    </div>
+
                 </div>
 
-                <div>
-                    <strong>
-                        {{ listing.price_per_sqm or "–" }} €
-                    </strong>
-                    <small>Preis / m²</small>
+                <!-- MARKTANALYSE -->
+
+                {% if listing.market_price is defined
+                      and listing.market_price %}
+
+                <div class="market-analysis">
+
+                    <div class="market-heading">
+                        📊 Marktanalyse
+                    </div>
+
+                    {% if listing.discount is defined
+                          and listing.discount is not none %}
+
+                    {% if listing.discount >= 20 %}
+                        <div class="deal-badge deal-top">
+                            ★ Top Preis
+                        </div>
+                    {% elif listing.discount >= 10 %}
+                        <div class="deal-badge deal-good">
+                            Günstiges Angebot
+                        </div>
+                    {% elif listing.discount >= -10 %}
+                        <div class="deal-badge deal-normal">
+                            Marktüblich
+                        </div>
+                    {% else %}
+                        <div class="deal-badge deal-expensive">
+                            Über Marktpreis
+                        </div>
+                    {% endif %}
+
+                    <div class="market-discount
+                        {{ 'positive' if listing.discount > 0
+                           else 'negative' if listing.discount < 0
+                           else 'neutral' }}">
+
+                        {% if listing.discount > 0 %}
+                            {{ listing.discount | round(1) }} %
+                            günstiger
+                        {% elif listing.discount < 0 %}
+                            {{ listing.discount | abs | round(1) }} %
+                            teurer
+                        {% else %}
+                            Entspricht dem Median
+                        {% endif %}
+
+                    </div>
+
+                    <p class="market-caption">
+                        Im Vergleich zum regionalen Median
+                    </p>
+
+                    {% endif %}
+
+                    <div class="market-detail-row">
+                        <span>Objektpreis / m²</span>
+                        <strong>
+                            {{ listing.price_per_sqm or "–" }} €
+                        </strong>
+                    </div>
+
+                    <div class="market-detail-row">
+                        <span>Regionaler Median</span>
+                        <strong>
+                            {{ listing.market_price }} €/m²
+                        </strong>
+                    </div>
+
+                    <div class="market-investment">
+
+                        <div>
+                            <small>Geschätzte Kaltmiete</small>
+
+                            <strong>
+                                {% if listing.estimated_rent is defined
+                                      and listing.estimated_rent is not none %}
+                                    {{ listing.estimated_rent | round(0) }} €
+                                {% else %}
+                                    –
+                                {% endif %}
+                            </strong>
+
+                            <small>pro Monat</small>
+                        </div>
+
+                        <div>
+                            <small>Bruttomietrendite</small>
+
+                            <strong class="yield-value">
+                                {% if listing.rental_yield is defined
+                                      and listing.rental_yield is not none %}
+                                    {{ listing.rental_yield | round(2) }} %
+                                {% else %}
+                                    –
+                                {% endif %}
+                            </strong>
+
+                            <small>pro Jahr</small>
+                        </div>
+
+                    </div>
+
+                    <details class="market-details">
+
+                        <summary>
+                            Weitere Informationen
+                        </summary>
+
+                        <p>
+                            Die Bewertung basiert auf regionalen
+                            Angebotspreisen und geschätzten Mieten.
+                        </p>
+
+                        <p>
+                            Kaufnebenkosten, Sanierungskosten und
+                            laufende Kosten sind nicht berücksichtigt.
+                        </p>
+
+                        <p class="market-source">
+                            Quelle: Immobilienpreisatlas.de
+                        </p>
+
+                    </details>
+
                 </div>
+
+                {% else %}
+
+                <p class="market-unavailable">
+                    Keine regionalen Vergleichsdaten verfügbar.
+                </p>
+
+                {% endif %}
+
+                <!-- ENDE MARKTANALYSE -->
+
+                <a class="property-button"
+                   href="{{ listing.url }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Anzeige ansehen ↗
+                </a>
 
             </div>
 
-            <a class="property-button"
-               href="{{ listing.url }}"
-               target="_blank"
-               rel="noopener noreferrer">
-                Anzeige ansehen ↗
-            </a>
+        </article>
 
-        </div>
+        {% else %}
 
-    </article>
-
-    {% endfor %}
-
-</div>
-
-    {% else %}
         <p>Keine Immobilien gefunden.</p>
-    {% endfor %}
 
-{% endif %}
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
 
 </div>
 

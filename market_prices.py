@@ -22,3 +22,8 @@ def get_market_price(plz):
         "buy_per_sqm": values[2],
         "buy_count": values[3]
     }
+
+if __name__ == "__main__":
+    print(get_market_price("66111"))
+    print(get_market_price("66115"))
+    print(get_market_price("66117"))

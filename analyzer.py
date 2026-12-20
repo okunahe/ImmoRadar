@@ -1,3 +1,6 @@
+import re
+from market_prices import get_market_price
+
 def calculate_price_per_sqm(
     price: float | None,
     area: float | None,
@@ -7,39 +10,55 @@ def calculate_price_per_sqm(
 
     return round(price / area, 2)
 
-def analyze_deal(price, area, plz):
+def analyze_market(listing):
+
+    listing.market_price = None
+    listing.discount = None
+    listing.estimated_rent = None
+    listing.rental_yield = None
+
+    # PLZ aus dem Standort extrahieren
+    match = re.search(
+        r"\b\d{5}\b",
+        listing.location or ""
+    )
+
+    if not match:
+        return listing
+
+    plz = match.group()
 
     market = get_market_price(plz)
 
-    if not market or not price or not area:
-        return None
+    if not market:
+        return listing
 
-    market_price = market["buy_per_sqm"]
+    # Regionaler Kaufpreis pro m²
+    listing.market_price = market["buy_per_sqm"]
 
-    if not market_price or market_price <= 0:
-        return None
+    # Preisabweichung in Prozent
+    if listing.price_per_sqm and listing.market_price:
+        listing.discount = round(
+            (
+                1 - listing.price_per_sqm
+                / listing.market_price
+            ) * 100,
+            1
+        )
 
-    if price <= 0 or area <= 0:
-        return None
+    # Geschätzte monatliche Kaltmiete
+    if listing.area and market["rent_per_sqm"]:
+        listing.estimated_rent = round(
+            listing.area * market["rent_per_sqm"],
+            2
+        )
 
-    price_per_sqm = price / area
+    # Jährliche Bruttomietrendite
+    if listing.price and listing.estimated_rent:
+        listing.rental_yield = round(
+            listing.estimated_rent * 12
+            / listing.price * 100,
+            2
+        )
 
-    discount = (
-        1 - price_per_sqm / market_price
-    ) * 100
-
-    rent = market["rent_per_sqm"]
-
-    estimated_rent = rent * area if rent else None
-
-    rental_yield = (
-        estimated_rent * 12 / price * 100
-        if estimated_rent else None
-    )
-
-    return {
-        "market_price": market_price,
-        "discount": round(discount, 1),
-        "estimated_rent": estimated_rent,
-        "rental_yield": rental_yield
-    }
+    return listing

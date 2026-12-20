@@ -1,262 +1,727 @@
+
+/* =========================================
+   ImmoRadar – Design
+   ========================================= */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --background: #f1f5f9;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #15803d;
+    --red: #dc2626;
+}
+
+/* ===== Allgemein ===== */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    background: #f1f5f9;
+    margin: 0;
+    background: var(--background);
     font-family: -apple-system, BlinkMacSystemFont,
                  "Segoe UI", sans-serif;
-    color: #0f172a;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
 }
+
+.container {
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.container > h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 36px 0 20px;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+/* =========================================
+   Suchmaske
+   ========================================= */
+
+.search-panel {
+    max-width: 760px;
+    margin: 24px auto 40px;
+    padding: 32px;
+    background: var(--surface);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+}
+
+/* Logo */
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(
+        135deg, #3b82f6, #1d4ed8
+    );
+    color: white;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.2);
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: var(--text);
+}
+
+.brand p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.search-panel h2 {
+    font-size: 20px;
+    font-weight: 650;
+    margin: 0 0 24px;
+}
+
+/* Eingabefelder */
+
+.search-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    font-size: 16px;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px #dbeafe;
+}
+
+.search-button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 24px;
+    background: linear-gradient(
+        135deg, #2563eb, #1d4ed8
+    );
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.2s,
+                box-shadow 0.2s;
+}
+
+.search-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+}
+
+.search-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 16px 0 0;
+}
+
+/* =========================================
+   Immobilienübersicht
+   ========================================= */
+
+.property-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 20px auto;
+    align-items: stretch;
+}
+
+/* Immobilienkarte */
+
+.property-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* Immobilienfoto */
+
+.property-image {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    background: #e2e8f0;
+}
+
+.property-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 220px;
+    background: #e2e8f0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Karteninhalt */
+
+.property-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+}
+
+.property-price {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.property-content h3 {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 1.45;
+    margin: 0 0 8px;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 46px;
+}
+
+.property-location {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 4px 0 12px;
+    min-height: 36px;
+}
+
+/* Wohnfläche, Zimmer und Quadratmeterpreis */
+
+.property-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 16px 0;
+    margin: 0 0 4px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.property-stats > div {
+    text-align: center;
+    min-width: 0;
+}
+
+.property-stats > div:not(:last-child) {
+    border-right: 1px solid var(--border);
+}
+
+.property-stats strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.property-stats small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* =========================================
+   Marktanalyse
+   ========================================= */
+
+.market-analysis {
+    margin: 16px 0;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.market-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 12px;
+}
+
+/* Preisbewertung */
+
+.deal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.deal-top {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.deal-good {
+    background: #ecfccb;
+    color: #4d7c0f;
+}
+
+.deal-normal {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.deal-expensive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Abweichung vom regionalen Median */
+
+.market-discount {
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+    margin-top: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.positive {
+    color: var(--green);
+}
+
+.negative {
+    color: var(--red);
+}
+
+.neutral {
+    color: #475569;
+}
+
+.market-caption {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 5px 0 14px;
+}
+
+/* Vergleichspreise */
+
+.market-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.market-detail-row span {
+    color: var(--muted);
+}
+
+.market-detail-row strong {
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   Grafischer Marktvergleich
+   ========================================= */
+
+.market-comparison {
+    margin: 14px 0;
+}
+
+.comparison-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.comparison-label strong {
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.comparison-track {
+    width: 100%;
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.comparison-bar {
+    height: 100%;
+    max-width: 100%;
+    border-radius: 20px;
+    background: #16a34a;
+}
+
+.comparison-bar.expensive {
+    background: #dc2626;
+}
+
+.comparison-bar.median {
+    background: #94a3b8;
+}
+
+/* =========================================
+   Geschätzte Miete und Rendite
+   ========================================= */
+
+.market-investment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.market-investment > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px 6px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.market-investment strong {
+    font-size: clamp(17px, 1.7vw, 22px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.market-investment small {
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.market-investment .yield-value {
+    color: var(--green);
+}
+
+/* =========================================
+   Aufklappbare Informationen
+   ========================================= */
+
+.market-details {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.market-details summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    padding: 10px 0 2px;
+}
+
+.market-details summary:hover {
+    color: var(--primary-dark);
+}
+
+.market-details[open] summary {
+    margin-bottom: 10px;
+}
+
+.market-details p {
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
+.market-source {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+.market-unavailable {
+    padding: 16px;
+    margin: 16px 0;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* =========================================
+   Anzeige öffnen
+   ========================================= */
+
+.property-button {
+    display: block;
+    width: 100%;
+    margin-top: auto;
+    padding: 13px 10px;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    transition: background 0.2s,
+                box-shadow 0.2s;
+}
+
+.property-button:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+/* Tastaturbedienung */
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   Responsive Design – Tablet
+   ========================================= */
+
+@media (max-width: 1100px) {
+
+    .container {
+        padding: 20px;
+    }
 
     .property-grid {
-        display: grid;
-        grid-template-columns:
-            repeat(auto-fill, minmax(220px, 1fr));
-        gap: 14px;
-        max-width: 1200px;
-        margin: 20px auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .property-image,
+    .property-placeholder {
+        height: 210px;
+    }
+
+    .market-discount {
+        font-size: 24px;
+    }
+
+    .market-investment strong {
+        font-size: 20px;
+    }
 }
 
+/* =========================================
+   Responsive Design – Smartphone
+   ========================================= */
+
+@media (max-width: 650px) {
+
+    .container {
+        padding: 14px;
+    }
+
+    .search-panel {
+        padding: 22px;
+        margin: 10px auto 28px;
+        border-radius: 18px;
+    }
+
+    .brand h1 {
+        font-size: 28px;
+    }
+
+    .search-fields {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .property-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
     .property-card {
-        border-radius: 12px;
-        min-width: 0;
+        border-radius: 16px;
     }
 
-    .property-image {
-        width: 100%;
-        height: 145px;
-        object-fit: cover;
-    }
-
+    .property-image,
     .property-placeholder {
-        height: 145px;
+        height: 230px;
     }
+
+    .property-content {
+        padding: 18px;
+    }
+
+    .property-price {
+        font-size: 27px;
+    }
+
+    .property-content h3,
+    .property-location {
+        min-height: 0;
+    }
+
+    .market-analysis {
+        padding: 16px;
+    }
+
+    .market-discount {
+        font-size: 25px;
+    }
+
+    .market-investment strong {
+        font-size: 21px;
+    }
+
+    .property-button {
+        padding: 15px;
+        font-size: 14px;
+    }
+}
+
+/* Kleine Smartphones */
+
+@media (max-width: 360px) {
 
     .property-content {
         padding: 12px;
     }
 
-    .property-price {
-        font-size: 22px;
-        margin-bottom: 6px;
+    .market-analysis {
+        padding: 12px;
     }
 
-    .property-content h3 {
-        font-size: 14px;
-        line-height: 1.4;
-        margin: 0 0 8px;
-
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        min-height: 40px;
-    }
-
-    .property-location {
-        font-size: 11px;
-        margin: 6px 0;
-    }
-
-    .property-stats {
-        gap: 4px;
-        padding: 10px 0;
-        margin: 8px 0;
+    .market-investment strong {
+        font-size: 17px;
     }
 
     .property-stats strong {
-        font-size: 13px;
+        font-size: 14px;
     }
-
-    .property-stats small {
-        font-size: 10px;
-        margin-top: 3px;
-    }
-
-    .property-button {
-        padding: 8px;
-        font-size: 12px;
-        border-radius: 7px;
-    }
-
-    @media (max-width: 500px) {
-        .property-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .property-image {
-            height: 110px;
-        }
-
-        .property-stats {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-
-        /*form*/
-        .search-panel {
-            max-width: 720px;
-            margin: 30px auto;
-            padding: 32px;
-            background: #ffffff;
-            border-radius: 24px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
-    }
-
-        .brand {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding-bottom: 24px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid #e2e8f0;
 }
 
-        .brand-icon {
-            width: 52px;
-            height: 52px;
-            background: #2563eb;
-            color: white;
-            border-radius: 15px;
-            display: grid;
-            place-items: center;
-            font-size: 34px;
-        }
+/* Reduzierte Animationen */
 
-        .brand h1 {
-            margin: 0;
-            font-size: 28px;
-            letter-spacing: -1px;
-            color: #0f172a;
-        }
+@media (prefers-reduced-motion: reduce) {
 
-        .brand p {
-            margin: 5px 0s 0;
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .search-panel h2 {
-            font-size: 21px;
-            margin-bottom: 24px;
-        }
-
-        .search-fields {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .field label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: #475569;
-            margin-bottom: 8px;
-        }
-
-        .field input,
-        .field select {
-            box-sizing: border-box;
-            width: 100%;
-            height: 52px;
-            padding: 0 16px;
-            font-size: 16px;
-            color: #0f172a;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        .field input:focus,
-        .field select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 4px #dbeafe;
-        }
-
-        .search-button {
-            width: 100%;
-            padding: 16px;
-            margin-top: 24px;
-            background: linear-gradient(
-                135deg, #2563eb, #1d4ed8
-            );
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .search-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px #2563eb40;
-        }
-
-        .search-hint {
-            text-align: center;
-            font-size: 12px;
-            color: #94a3b8;
-            margin: 16px 0 0;
-        }
-
-        @media (max-width: 480px) {
-            .search-panel {
-                padding: 20px;
-                margin: 16px auto;
-            }
-
-            .search-fields {
-                grid-template-columns: 1fr;
-            }
-        }
-    /*form*/
-
-        .container {
-            max-width: 1200px;
-            width: 95%;
-            margin: 0 auto;
-            box-sizing: border-box;
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
     }
 
-        input, select, button {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0 20px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 16px;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .listing {
-            border: 1px solid #ddd;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 15px;
+    .property-card:hover,
+    .search-button:hover {
+        transform: none;
+    }
 }
-
-        .listing h3 {
-            color: #2563eb;
-        }
-
-        .listing a {
-            color: #2563eb;
-            color: #2563eb;
-            text-decoration: none;
-        }
