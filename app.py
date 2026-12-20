@@ -27,6 +27,15 @@ def index():
                 max_results=10
             )
 
+            # Aufsteigend nach Quadratmeterpreis sortieren
+            listings.sort(
+                key=lambda listing: (
+                    listing.price_per_sqm
+                    if listing.price_per_sqm is not None
+                    else float("inf")
+                )
+            )
+
         except Exception as e:
             app.logger.exception("Suche fehlgeschlagen")
             error = "Die Immobiliensuche ist fehlgeschlagen."
