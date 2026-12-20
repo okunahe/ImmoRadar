@@ -243,56 +243,62 @@ def search_listings(
             house_fee = None
 
             details = detail_soup.select(
-                "li.addetailslist--detail"
-            )
-
-            for detail in details:
-                text = detail.get_text(
-                    " ",
-                    strip=True,
+                    "li.addetailslist--detail, #viewad-details li"
                 )
 
-                # Wohnfläche
-                if "Wohnfläche" in text:
-                    area_match = re.search(
-                        r"(\d+(?:[.,]\d+)?)\s*m²",
-                        text,
+            for detail in details:
+                    text = detail.get_text(
+                        " ",
+                        strip=True,
                     )
 
-                    if area_match:
-                        area = float(
-                            area_match.group(1).replace(
-                                ",", "."
+                    # Wohnfläche
+                    if "Wohnfläche" in detail.get_text():
+
+                        spans = detail.find_all("span")
+
+                        if spans:
+                            area_text = spans[-1].get_text(strip=True)
+
+                            area_match = re.search(
+                                r"(\d+(?:[.,]\d+)?)",
+                                area_text
                             )
-                        )
 
-                # Zimmer
-                if text.startswith("Zimmer"):
-                    rooms_match = re.search(
-                        r"Zimmer\s+(\d+(?:[.,]\d+)?)",
-                        text,
-                    )
-
-                    if rooms_match:
-                        rooms = int(
-                            float(
-                                rooms_match.group(1).replace(
-                                    ",", "."
+                            if area_match:
+                                area = float(
+                                    area_match.group(1).replace(",", ".")
                                 )
+
+                    # Zimmer
+                    if detail.get_text(strip=True).startswith("Zimmer"):
+
+                        spans = detail.find_all("span")
+
+                        if spans:
+                            rooms_text = spans[-1].get_text(strip=True)
+
+                            rooms_match = re.search(
+                                r"(\d+(?:[.,]\d+)?)",
+                                rooms_text
                             )
+
+                            if rooms_match:
+                                rooms = float(
+                                    rooms_match.group(1).replace(",", ".")
+                                )
+
+                    # Hausgeld
+                    if text.startswith("Hausgeld"):
+                        house_fee_match = re.search(
+                            r"Hausgeld\s+([\d.,]+)",
+                            text,
                         )
 
-                # Hausgeld
-                if text.startswith("Hausgeld"):
-                    house_fee_match = re.search(
-                        r"Hausgeld\s+([\d.,]+)",
-                        text,
-                    )
-
-                    if house_fee_match:
-                        house_fee = parse_number(
-                            house_fee_match.group(1)
-                        )
+                        if house_fee_match:
+                            house_fee = parse_number(
+                                house_fee_match.group(1)
+                            )
 
             # --------------------
             # Ort
@@ -365,7 +371,7 @@ def search_listings(
 if __name__ == "__main__":
 
     results = search_listings(
-        postcode="80805",
+        postcode="66111",
         radius=5,
         max_results=10,
     )
