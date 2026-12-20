@@ -11,3 +11,4 @@ class Listing:
     price_per_sqm: float | None
     location: str
     url: str
+    image_url: str | None = None

@@ -197,6 +197,37 @@ def search_listings(
             )
 
             # --------------------
+            # Foto
+            # --------------------
+
+            # Wohnungsfoto
+            # Wohnungsfoto
+            image_url = None
+
+            selectors = [
+                "img#viewad-image",
+                'img[src*="img.kleinanzeigen.de"]',
+                'img[data-src*="img.kleinanzeigen.de"]',
+                'meta[property="og:image"]'
+            ]
+
+            for selector in selectors:
+                image = detail_soup.select_one(selector)
+
+                if image:
+                    image_url = (
+                            image.get("data-src")
+                            or image.get("src")
+                            or image.get("content")
+                    )
+
+                    if image_url and image_url.startswith("https://"):
+                        break
+
+                    image_url = None
+
+            print("Bild-URL:", image_url)
+            # --------------------
             # Titel
             # --------------------
 
@@ -352,6 +383,7 @@ def search_listings(
                     price_per_sqm=price_per_sqm,
                     location=location,
                     url=listing_url,
+                    image_url=image_url
                 )
             )
 
@@ -373,7 +405,7 @@ if __name__ == "__main__":
     results = search_listings(
         postcode="66111",
         radius=5,
-        max_results=10,
+        max_results=50,
     )
 
     print(
