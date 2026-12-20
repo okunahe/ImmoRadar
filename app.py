@@ -9,14 +9,14 @@ def index():
 
     listings = []
     error = None
-    plz = ""
-    radius = 20
+    plz = "66111"
+    radius = 3
     submitted = False
 
     if request.method == "POST":
 
-        plz = request.form.get("plz", "").strip()
-        radius = request.form.get("radius", type=int)
+        plz = request.form.get("plz") or "66111"
+        radius = request.form.get("radius", 3, type=int)
         submitted = True
 
         try:

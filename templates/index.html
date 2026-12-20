@@ -101,6 +101,131 @@
         }
     }
 
+
+        /*form*/
+        .search-panel {
+            max-width: 720px;
+            margin: 30px auto;
+            padding: 32px;
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+    }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 24px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            background: #2563eb;
+            color: white;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -1px;
+            color: #0f172a;
+        }
+
+        .brand p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .search-panel h2 {
+            font-size: 21px;
+            margin-bottom: 24px;
+        }
+
+        .search-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select {
+            box-sizing: border-box;
+            width: 100%;
+            height: 52px;
+            padding: 0 16px;
+            font-size: 16px;
+            color: #0f172a;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px #dbeafe;
+        }
+
+        .search-button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 24px;
+            background: linear-gradient(
+                135deg, #2563eb, #1d4ed8
+            );
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px #2563eb40;
+        }
+
+        .search-hint {
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            margin: 16px 0 0;
+        }
+
+        @media (max-width: 480px) {
+            .search-panel {
+                padding: 20px;
+                margin: 16px auto;
+            }
+
+            .search-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    /*form*/
+
         .container {
             max-width: 1200px;
             width: 95%;
@@ -155,36 +280,66 @@
     <h1>🏠 ImmoRadar</h1>
     <p>Finde Immobilien in deiner Umgebung.</p>
 
-    <form method="POST">
+    <section class="search-panel">
 
-        <label>Postleitzahl</label>
+    <div class="brand">
+        <div class="brand-icon">⌂</div>
+        <div>
+            <h1>ImmoRadar</h1>
+            <p>Entdecke deine nächste Immobilie.</p>
+        </div>
+    </div>
 
-        <input type="text"
-               name="plz"
-               placeholder="66111"
-               pattern="[0-9]{5}"
-               maxlength="5"
-               value="{{ plz | default('') }}"
-               required>
+    <h2>Wo möchtest du suchen?</h2>
 
-        <label>Suchradius</label>
+    <form method="POST" action="/">
 
-        <select name="radius">
-            {% for r in [5, 10, 20, 50, 100] %}
-                <option value="{{ r }}"
-                    {% if radius | default(5) == r %}
-                        selected
-                    {% endif %}>
-                    {{ r }} km
-                </option>
-            {% endfor %}
-        </select>
+        <div class="search-fields">
 
-        <button type="submit">
-            Immobilien suchen
+            <div class="field">
+                <label for="plz">Postleitzahl</label>
+
+                <input
+                    type="text"
+                    id="plz"
+                    name="plz"
+                    value="{{ plz or '66111' }}"
+                    inputmode="numeric"
+                    pattern="[0-9]{5}"
+                    maxlength="5"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="radius">Suchradius</label>
+
+                <select id="radius" name="radius">
+                    {% for km in [3, 5, 10, 20, 50, 100] %}
+                    <option value="{{ km }}"
+                        {% if (radius or 3)|int == km %}
+                            selected
+                        {% endif %}>
+                        {{ km }} km
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit" class="search-button">
+            🔍 Immobilien entdecken
         </button>
 
+        <p class="search-hint">
+            Finde passende Eigentumswohnungen
+            in deiner Umgebung.
+        </p>
+
     </form>
+
+</section>
     {% if error %}
     <p style="color: red;">{{ error }}</p>
 {% endif %}
