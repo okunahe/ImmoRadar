@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>ImmoRadar</title>
+
+    <style>
+    body {
+    background: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    color: #0f172a;
+}
+
+        .property-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 24px auto;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .property-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .property-placeholder {
+            height: 220px;
+            background: #e2e8f0;
+            display: grid;
+            place-items: center;
+            color: #64748b;
+        }
+
+        .property-content {
+            padding: 22px;
+        }
+
+        .property-price {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .property-content h3 {
+            font-size: 17px;
+            line-height: 1.5;
+            margin: 0 0 12px;
+        }
+
+        .property-location {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .property-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+            padding: 20px 0;
+            margin: 16px 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .property-stats strong {
+            display: block;
+            font-size: 16px;
+        }
+
+        .property-stats small {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .property-button {
+            display: block;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .property-button:hover {
+            background: #1d4ed8;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #00000015;
+        }
+
+        input, select, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .listing {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+}
+
+        .listing h3 {
+            color: #2563eb;
+        }
+
+        .listing a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🏠 ImmoRadar</h1>
+    <p>Finde Immobilien in deiner Umgebung.</p>
+
+    <form method="POST">
+
+        <label>Postleitzahl</label>
+
+        <input type="text"
+               name="plz"
+               placeholder="66111"
+               pattern="[0-9]{5}"
+               maxlength="5"
+               value="{{ plz | default('') }}"
+               required>
+
+        <label>Suchradius</label>
+
+        <select name="radius">
+            {% for r in [5, 10, 20, 50, 100] %}
+                <option value="{{ r }}"
+                    {% if radius | default(5) == r %}
+                        selected
+                    {% endif %}>
+                    {{ r }} km
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">
+            Immobilien suchen
+        </button>
+
+    </form>
+
+    {% if submitted %}
+        <h3>Deine Suchparameter</h3>
+        <p>Postleitzahl: {{ plz }}</p>
+        <p>Radius: {{ radius }} km</p>
+    {% endif %}
+
+
+    {% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+{% if submitted and not error %}
+
+    <h2>Suchergebnisse ({{ listings | length }})</h2>
+
+    {% for listing in listings %}
+
+        <div class="property-grid">
+
+    {% for listing in listings %}
+
+    <article class="property-card">
+
+        {% if listing.image_url %}
+        <img
+            class="property-image"
+            src="{{ listing.image_url }}"
+            alt="{{ listing.title }}"
+            loading="lazy"
+        >
+        {% else %}
+        <div class="property-placeholder">
+            🏠 Kein Foto verfügbar
+        </div>
+        {% endif %}
+
+        <div class="property-content">
+
+            <div class="property-price">
+                {{ listing.price }} €
+            </div>
+
+            <h3>{{ listing.title }}</h3>
+
+            <p class="property-location">
+                📍 {{ listing.location }}
+            </p>
+
+            <div class="property-stats">
+
+                <div>
+                    <strong>
+                        {{ listing.area or "–" }} m²
+                    </strong>
+                    <small>Wohnfläche</small>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ listing.rooms or "–" }}
+                    </strong>
+                    <small>Zimmer</small>
+                </div>
+
+                <div>
+                    <strong>
+                        {{ listing.price_per_sqm or "–" }} €
+                    </strong>
+                    <small>Preis / m²</small>
+                </div>
+
+            </div>
+
+            <a class="property-button"
+               href="{{ listing.url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Anzeige ansehen ↗
+            </a>
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+    {% else %}
+        <p>Keine Immobilien gefunden.</p>
+    {% endfor %}
+
+{% endif %}
+
+</div>
+
+</body>
+</html>
