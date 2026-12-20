@@ -90,6 +90,7 @@ def search_listings(
         HEADERS,
     )
 
+    # TODO: Mehrfamilienhaus und Einfamilienhaus
     # Kategorie c196 = Eigentumswohnungen kaufen
 
     url = (
