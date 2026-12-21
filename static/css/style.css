@@ -812,3 +812,94 @@ summary:focus-visible {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Immobilienfilter */
+
+.filter-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    margin-bottom: 25px;
+}
+
+.filter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.filter-heading h3 {
+    margin: 0;
+    color: #1e293b;
+}
+
+.filter-panel h4 {
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.price-filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.filter-field label {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.filter-field strong {
+    color: #2563eb;
+    font-size: 24px;
+}
+
+.filter-field input[type="range"] {
+    width: 100%;
+    padding: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+#reset-filter {
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#reset-filter:hover {
+    background: #e2e8f0;
+}
+
+#filter-info {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+#no-filter-results {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .price-filter-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}

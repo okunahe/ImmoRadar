@@ -83,14 +83,89 @@
 
     {% if submitted and not error %}
 
-    <h2>Suchergebnisse ({{ listings | length }})</h2>
+     <h2>
+        Suchergebnisse
+        (<span id="visible-count">{{ listings | length }}</span>
+        von {{ listings | length }})
+    </h2>
 
+    {% if listings %}
+
+    <div class="filter-panel">
+
+        <div class="filter-heading">
+            <h3>⚙ Suchergebnisse filtern</h3>
+
+            <button type="button" id="reset-filter">
+                Zurücksetzen
+            </button>
+        </div>
+
+        <h4>Quadratmeterpreis</h4>
+
+        <div class="price-filter-grid">
+
+            <div class="filter-field">
+
+                <label for="min-price">
+                    Minimum
+                </label>
+
+                <strong id="min-price-label">
+                    0 €/m²
+                </strong>
+
+                <input
+                    type="range"
+                    id="min-price"
+                    min="0"
+                    max="10000"
+                    step="100"
+                    value="0"
+                >
+
+            </div>
+
+        <div class="filter-field">
+
+            <label for="max-price">
+                Maximum
+            </label>
+
+            <strong id="max-price-label">
+                10.000 €/m²
+            </strong>
+
+            <input
+                type="range"
+                id="max-price"
+                min="0"
+                max="10000"
+                step="100"
+                value="10000"
+            >
+
+        </div>
+
+    </div>
+
+    <p id="filter-info"></p>
+
+</div>
+
+<p id="no-filter-results" hidden>
+    Keine Immobilien in dieser Preisspanne gefunden.
+</p>
+
+{% endif %}
     <div class="property-grid">
 
         {% for listing in listings %}
 
-        <article class="property-card">
-
+    <article
+    class="property-card"
+    data-price-per-sqm="{{ listing.price_per_sqm if listing.price_per_sqm is not none else '' }}"
+    >
             {% if listing.image_url %}
             <img
                 class="property-image"
@@ -438,6 +513,142 @@
     });
 
 </script>
+<script>
 
+    const minPrice = document.getElementById("min-price");
+    const maxPrice = document.getElementById("max-price");
+
+    if (minPrice && maxPrice) {
+
+        const cards = Array.from(
+            document.querySelectorAll(".property-card")
+        );
+
+        const minLabel =
+            document.getElementById("min-price-label");
+
+        const maxLabel =
+            document.getElementById("max-price-label");
+
+        const visibleCount =
+            document.getElementById("visible-count");
+
+        const filterInfo =
+            document.getElementById("filter-info");
+
+        const resetButton =
+            document.getElementById("reset-filter");
+
+        const noResults =
+            document.getElementById("no-filter-results");
+
+        // Vorhandene Quadratmeterpreise ermitteln
+
+        const prices = cards
+            .map(card => parseFloat(card.dataset.pricePerSqm))
+            .filter(price => Number.isFinite(price));
+
+        // Preisgrenzen automatisch berechnen
+
+       const lowestPrice = 0;
+
+        const highestPrice = prices.length
+            ? Math.max(
+                lowestPrice + 100,
+                Math.ceil(Math.max(...prices) / 100) * 100
+              )
+            : 10000;
+
+        minPrice.min = lowestPrice;
+        minPrice.max = highestPrice;
+
+        maxPrice.min = lowestPrice;
+        maxPrice.max = highestPrice;
+
+        minPrice.value = lowestPrice;
+        maxPrice.value = highestPrice;
+
+        function formatPrice(price) {
+
+            return Number(price).toLocaleString("de-DE")
+                + " €/m²";
+
+        }
+
+        function filterProperties() {
+
+            const min = Number(minPrice.value);
+            const max = Number(maxPrice.value);
+
+            minLabel.textContent = formatPrice(min);
+            maxLabel.textContent = formatPrice(max);
+
+            let visible = 0;
+
+            const filterActive =
+                min > lowestPrice || max < highestPrice;
+
+            cards.forEach(card => {
+
+                const price = parseFloat(
+                    card.dataset.pricePerSqm
+                );
+
+                const show = Number.isFinite(price)
+                    ? price >= min && price <= max
+                    : !filterActive;
+
+                card.style.display = show ? "" : "none";
+
+                if (show) {
+                    visible++;
+                }
+
+            });
+
+            visibleCount.textContent = visible;
+
+            filterInfo.textContent =
+                visible + " von " + cards.length
+                + " Immobilien entsprechen deinem Filter.";
+
+            noResults.hidden = visible !== 0;
+
+        }
+
+        minPrice.addEventListener("input", function () {
+
+            if (Number(minPrice.value) > Number(maxPrice.value)) {
+                maxPrice.value = minPrice.value;
+            }
+
+            filterProperties();
+
+        });
+
+        maxPrice.addEventListener("input", function () {
+
+            if (Number(maxPrice.value) < Number(minPrice.value)) {
+                minPrice.value = maxPrice.value;
+            }
+
+            filterProperties();
+
+        });
+
+        resetButton.addEventListener("click", function () {
+
+            minPrice.value = lowestPrice;
+            maxPrice.value = highestPrice;
+
+            filterProperties();
+
+        });
+
+        filterProperties();
+
+    }
+
+</script>
 </body>
 </html>
