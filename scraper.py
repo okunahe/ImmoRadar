@@ -69,11 +69,34 @@ def find_location_id(
         f"für PLZ {postcode} gefunden."
     )
 
+def build_page_url(base_url, page):
+    if page == 1:
+        return base_url
+
+    prefix, suffix = base_url.rsplit("/", 1)
+
+    return f"{prefix}/seite:{page}/{suffix}"
+
+def get_max_pages(soup: BeautifulSoup) -> int:
+
+    pages = [1]
+
+    for link in soup.select('a[href*="/seite:"]'):
+
+        href = link.get("href", "")
+
+        match = re.search(r"/seite:(\d+)/", href)
+
+        if match:
+            pages.append(int(match.group(1)))
+
+    return max(pages)
 
 def search_listings(
     postcode: str,
     radius: int,
-    max_results: int = 10,
+    max_results: int | None = None,
+    max_pages: int | None = None,
 ) -> list[Listing]:
 
     if not re.fullmatch(r"\d{5}", postcode):
@@ -82,7 +105,7 @@ def search_listings(
     if radius <= 0:
         raise ValueError("Der Radius muss größer als 0 sein.")
 
-    if max_results <= 0:
+    if max_results is not None and max_results <= 0:
         return []
 
     location_id = find_location_id(
@@ -107,65 +130,96 @@ def search_listings(
     anzeige_links = []
     bekannte_links = set()
 
-    try:
-        response = requests.get(
-            url,
-            headers=HEADERS,
-            timeout=30,
-        )
+    with requests.Session() as session:
+        session.headers.update(HEADERS)
 
-        response.raise_for_status()
+        page = 1
 
-    except requests.RequestException as error:
-        print("Suchseite konnte nicht geladen werden:", error)
-        return []
+        while True:
 
-    soup = BeautifulSoup(
-        response.text,
-        "html.parser",
-    )
+            page_url = build_page_url(url, page)
 
-    print("HTTP-Status:", response.status_code)
+            print(f"\nLade Suchseite {page}: {page_url}")
 
-    cards = soup.select(
-        "#srchrslt-results article[data-href]"
-    )
+            try:
+                response = session.get(
+                    page_url,
+                    timeout=30
+                )
 
-    print("Artikel im Ergebnisbereich:", len(cards))
+                response.raise_for_status()
 
-    for article in cards:
-        href = article.get("data-href")
+            except requests.RequestException as error:
+                print("Fehler beim Laden:", error)
+                break
 
-        if not href or "/s-anzeige/" not in href:
-            continue
+            soup = BeautifulSoup(
+                response.text,
+                "html.parser"
+            )
 
-        listing_url = urljoin(BASE_URL, href)
+            # Seitenanzahl automatisch erkennen
+            if max_pages is None:
+                max_pages = get_max_pages(soup)
 
-        if listing_url in bekannte_links:
-            continue
+                print(f"Erkannte Seitenanzahl: {max_pages}")
 
-        bekannte_links.add(listing_url)
-        anzeige_links.append(listing_url)
+            cards = soup.select(
+                "#srchrslt-results article[data-href]"
+            )
 
-        print("Gefundener Link:", listing_url)
+            if not cards:
+                break
 
-        if len(anzeige_links) >= max_results:
-            break
+            neue_links = 0
 
-    print(
-        "\nAnzeigen auf Suchseite:",
-        len(anzeige_links),
-    )
+            for article in cards:
 
-    print(
-        "Davon werden verarbeitet:",
-        min(len(anzeige_links), max_results),
-    )
+                href = article.get("data-href")
+
+                if not href or "/s-anzeige/" not in href:
+                    continue
+
+                listing_url = urljoin(BASE_URL, href)
+
+                if listing_url in bekannte_links:
+                    continue
+
+                bekannte_links.add(listing_url)
+                anzeige_links.append(listing_url)
+
+                neue_links += 1
+
+                if (
+                    max_results is not None
+                    and len(anzeige_links) >= max_results
+                ):
+                    break
+
+            print(f"Neue Anzeigen: {neue_links}")
+            print(f"Anzeigen insgesamt: {len(anzeige_links)}")
+
+            if (
+                max_results is not None
+                and len(anzeige_links) >= max_results
+            ):
+                break
+
+            if neue_links == 0:
+                break
+
+            if page >= max_pages:
+                break
+
+            page += 1
+
+            time.sleep(1)
+
+    print("\nAnzeigen insgesamt:", len(anzeige_links))
 
     # -----------------------------------
     # 2. Einzelne Anzeigen auslesen
     # -----------------------------------
-
     listings = []
 
     session = requests.Session()

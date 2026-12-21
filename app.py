@@ -25,8 +25,7 @@ def index():
             # 1. Immobilien suchen
             listings = search_listings(
                 postcode=plz,
-                radius=radius,
-                max_results=50
+                radius=radius
             )
 
             # 2. Marktanalyse berechnen
