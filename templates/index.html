@@ -28,7 +28,7 @@
 
         <h2>Wo möchtest du suchen?</h2>
 
-        <form method="POST" action="/">
+        <form id="search-form" method="POST" action="/search">
 
             <div class="search-fields">
 
@@ -300,6 +300,144 @@
     {% endif %}
 
 </div>
+<div id="loading-overlay">
+
+    <div class="loading-box">
+
+        <div class="spinner"></div>
+
+        <h2>Immobilien werden gesucht ...</h2>
+
+        <p>
+            ImmoRadar durchsucht und analysiert
+            die Immobilienangebote.
+        </p>
+
+        <div id="progress-percent">
+            0 %
+        </div>
+
+        <div class="loading-track">
+            <div id="progress-bar"></div>
+        </div>
+
+        <small>
+            Bitte etwas Geduld.
+            Die Suche kann einige Minuten dauern.
+        </small>
+
+    </div>
+
+</div>
+
+<script>
+
+    const searchForm = document.getElementById("search-form");
+
+    const loadingOverlay =
+        document.getElementById("loading-overlay");
+
+    const progressBar =
+        document.getElementById("progress-bar");
+
+    const progressPercent =
+        document.getElementById("progress-percent");
+
+    function setProgress(percent) {
+
+        progressBar.style.width = percent + "%";
+
+        progressPercent.textContent = percent + " %";
+
+    }
+
+    searchForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const submitButton =
+            searchForm.querySelector('button[type="submit"]');
+
+        submitButton.disabled = true;
+
+        loadingOverlay.style.display = "flex";
+
+        setProgress(0);
+
+        try {
+
+            const response = await fetch("/search", {
+                method: "POST",
+                body: new FormData(searchForm)
+            });
+
+            if (!response.ok) {
+                throw new Error("Suche konnte nicht gestartet werden.");
+            }
+
+            const data = await response.json();
+
+            const jobId = data.job_id;
+
+            while (true) {
+
+                const progressResponse = await fetch(
+                    "/progress/" + jobId,
+                    { cache: "no-store" }
+                );
+
+                if (!progressResponse.ok) {
+                    throw new Error("Fortschritt nicht verfügbar.");
+                }
+
+                const status = await progressResponse.json();
+
+                setProgress(status.progress);
+
+                if (status.done) {
+
+                    if (!status.error) {
+                        setProgress(100);
+
+                        await new Promise(
+                            resolve => setTimeout(resolve, 400)
+                        );
+                    }
+
+                    window.location.href = "/results/" + jobId;
+
+                    return;
+                }
+
+                await new Promise(
+                    resolve => setTimeout(resolve, 1000)
+                );
+
+            }
+
+        } catch (error) {
+
+            loadingOverlay.style.display = "none";
+
+            submitButton.disabled = false;
+
+            alert(error.message);
+
+        }
+
+    });
+
+    window.addEventListener("pageshow", function () {
+
+        loadingOverlay.style.display = "none";
+
+        searchForm.querySelector(
+            'button[type="submit"]'
+        ).disabled = false;
+
+    });
+
+</script>
 
 </body>
 </html>

@@ -725,3 +725,90 @@ summary:focus-visible {
         transform: none;
     }
 }
+/* Ladeanzeige */
+
+#loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-box {
+    background: white;
+    color: #1e293b;
+    padding: 40px;
+    border-radius: 20px;
+    width: 440px;
+    max-width: 90%;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.loading-box p {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.loading-box small {
+    color: #94a3b8;
+}
+
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    margin: 0 auto 25px;
+    animation: spin 1s linear infinite;
+}
+
+.loading-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 25px 0;
+}
+
+/* Live-Fortschritt */
+
+#progress-percent {
+    font-size: 42px;
+    font-weight: 700;
+    color: #2563eb;
+    margin: 20px 0 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.loading-track {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0 25px;
+}
+
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #2563eb,
+        #60a5fa
+    );
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.search-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

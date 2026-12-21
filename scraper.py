@@ -97,6 +97,7 @@ def search_listings(
     radius: int,
     max_results: int | None = None,
     max_pages: int | None = None,
+    progress_callback=None,
 ) -> list[Listing]:
 
     if not re.fullmatch(r"\d{5}", postcode):
@@ -199,6 +200,11 @@ def search_listings(
             print(f"Neue Anzeigen: {neue_links}")
             print(f"Anzeigen insgesamt: {len(anzeige_links)}")
 
+            if progress_callback:
+                progress_callback(
+                    min(10, int(10 * page / max_pages))
+                )
+
             if (
                 max_results is not None
                 and len(anzeige_links) >= max_results
@@ -216,6 +222,10 @@ def search_listings(
             time.sleep(1)
 
     print("\nAnzeigen insgesamt:", len(anzeige_links))
+    total_listings = len(anzeige_links[:max_results])
+
+    if progress_callback:
+        progress_callback(10)
 
     # -----------------------------------
     # 2. Einzelne Anzeigen auslesen
@@ -226,8 +236,17 @@ def search_listings(
     session.headers.update(HEADERS)
 
     try:
-        for listing_url in anzeige_links[:max_results]:
+        for index, listing_url in enumerate(
+            anzeige_links[:max_results],
+            start=1
+        ):
 
+            if progress_callback:
+                progress_callback(
+                    10 + int(
+                        85 * (index - 1) / total_listings
+                    )
+                )
             print("\n--------------------")
             print("Lade:", listing_url)
 
@@ -444,9 +463,11 @@ def search_listings(
 
             # Kleine Pause zwischen Detailseiten
             time.sleep(1)
-
     finally:
         session.close()
+
+    if progress_callback:
+        progress_callback(95)
 
     return listings
 
